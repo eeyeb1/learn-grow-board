@@ -2946,6 +2946,10 @@ export type Database = {
         Args: { _company_id: string; _permission: string; _uid: string }
         Returns: boolean
       }
+      company_profile_visible: {
+        Args: { _company_id: string; _uid: string }
+        Returns: boolean
+      }
       confirm_employee_email: { Args: { _hash: string }; Returns: undefined }
       confirm_placement_onboarding: {
         Args: { _placement_id: string }

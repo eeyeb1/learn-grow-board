@@ -337,6 +337,13 @@
       "when": 1795509823049,
       "tag": "0047_scope_blog_interactions_to_public_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796071115525,
+      "tag": "0048_scope_company_profiles_and_avatar_listing",
+      "breakpoints": true
     }
   ]
 }
