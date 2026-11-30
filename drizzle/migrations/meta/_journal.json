@@ -344,6 +344,13 @@
       "when": 1796071115525,
       "tag": "0048_scope_company_profiles_and_avatar_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796071767638,
+      "tag": "0049_bind_company_permission_checks_to_caller",
+      "breakpoints": true
     }
   ]
 }

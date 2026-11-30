@@ -2838,6 +2838,10 @@ export type Database = {
     }
     Functions: {
       _checklist_ok: { Args: { _c: Json }; Returns: boolean }
+      _company_permission_impl: {
+        Args: { _company_id: string; _permission: string; _uid: string }
+        Returns: boolean
+      }
       _job_event: {
         Args: {
           _action: string
