@@ -22,3 +22,4 @@
 - Application stages change only via set_application_status/withdraw_application (trigger blocks direct writes; application_events append-only); employers read via list_company_applications (no contacts/diary/private portfolio). Why: one shared record, no leaks or double acceptances.
 - Hours/feedback require assigned supervisors; immutable events retain revisions. Skill edits reset consent; hidden/revoked skills stay nonpublic. Why: seeker ownership.
 - Messaging: one conversation per application, RPC-only; staff access reuses application/placement authority; guardians read-only; safeguarded seekers need an approved guardian. Why: no contact outside authorised relationships.
+- `/admin` = existing app_role 'admin'; admin data/suspension only via admin_* RPCs re-checking has_role; suspensions append-only, enforced by RESTRICTIVE RLS. Why: one server-enforced role source.

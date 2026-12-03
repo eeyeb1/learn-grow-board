@@ -1,3 +1,4 @@
+import { usePlatformAdmin } from '@/hooks/usePlatformAdmin';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Building2, Users, Mail, Eye, EyeOff, Loader2, ShieldCheck, Chrome } from 'lucide-react';
@@ -13,6 +14,9 @@ export default function EmployerAuth() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const register = location.pathname.endsWith('/register');
+  const platform = usePlatformAdmin();
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const nextPath = rawNext && /^\/admin(\/[a-z-]*)?$/.test(rawNext) ? rawNext : null;
   const forgot = location.pathname.endsWith('/forgot-password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +26,11 @@ export default function EmployerAuth() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pathway, setPathway] = useState<'register' | 'join'>('register');
-  if (user && !forgot && !loading) return <Navigate to={register ? '/employer/onboarding' : '/employer/workspace'} replace />;
+  if (user && !forgot && !loading) {
+    if (platform.loading) return <div role="status" className="flex min-h-screen items-center justify-center">Signing you in…</div>;
+    if (platform.isAdmin && !register) return <Navigate to={nextPath ?? '/admin'} replace />;
+    return <Navigate to={register ? '/employer/onboarding' : '/employer/workspace'} replace />;
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (busy) return;
     setBusy(true); setError(''); setNotice('');
@@ -57,7 +65,7 @@ export default function EmployerAuth() {
     if (busy) return; setBusy(true); setError('');
     if (register) sessionStorage.setItem('employer-pathway', pathway);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/employer/sign-in` });
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/employer/sign-in${nextPath ? `?next=${nextPath}` : ''}` });
       if (result.error) setError('Sign-in could not be completed. Please try again.');
     } catch { setError('Sign-in is temporarily unavailable. Please try again.'); }
     finally { setBusy(false); }

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Briefcase, Menu, X, LogOut, FileText, User as UserIcon, ChevronDown, Settings, BookmarkCheck, LayoutDashboard } from "lucide-react";
+import { Briefcase, Menu, X, LogOut, FileText, User as UserIcon, ChevronDown, Settings, BookmarkCheck, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { useState } from "react";
 import AuthModal from "./AuthModal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +19,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const { user, signOut } = useAuth();
+  const { isAdmin } = usePlatformAdmin();
   const { access } = useCompanyAccess();
   const location = useLocation();
 
@@ -85,6 +87,12 @@ const Navbar = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48 bg-background border border-border z-50">
+                  {isAdmin && <DropdownMenuItem asChild>
+                    <Link to="/admin" className="flex items-center gap-2 cursor-pointer">
+                      <ShieldCheck className="w-4 h-4" />
+                      Platform admin
+                    </Link>
+                  </DropdownMenuItem>}
                   <DropdownMenuItem asChild>
                     <Link to={isCompany ? "/employer/workspace" : "/dashboard"} className="flex items-center gap-2 cursor-pointer">
                       <LayoutDashboard className="w-4 h-4" />

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AlertTriangle, Loader2, LockKeyhole, ShieldAlert } from 'lucide-react';
@@ -16,7 +17,8 @@ import { SAFETY_REASONS, SAFETY_SUBJECT_LABELS, type SafetySubject } from '@/lib
 type Event = { id: string; actor_id: string | null; action: string; note: string | null; from_status: string | null; to_status: string | null; created_at: string };
 type Report = { id: string; subject_type: SafetySubject; subject_id: string | null; context_id: string | null; company_id: string | null; job_id: string | null; application_id: string | null; placement_id: string | null; reporter_id: string; reason: string; details: string; urgent: boolean; priority: string; status: string; assigned_to: string | null; resolution_note: string | null; created_at: string; updated_at: string; target_label: string; company_name: string | null; events: Event[] };
 
-export default function PlatformSafetyCentre() {
+export default function PlatformSafetyCentre({ embedded = false }: { embedded?: boolean } = {}) {
+  const Shell = embedded ? Fragment : EmployerShell;
   const { user, loading: authLoading } = useAuth();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Report[] | null>(null);
@@ -58,8 +60,8 @@ export default function PlatformSafetyCentre() {
     setSelected(null); setNote(''); await load();
   };
 
-  if (!authLoading && !user) return <Navigate to="/employer/sign-in" replace />;
-  return <EmployerShell><main className="container max-w-6xl px-5 py-10">
+  if (!authLoading && !user) return <Navigate to="/employer/sign-in?next=/admin" replace />;
+  return <Shell><main className="container max-w-6xl px-5 py-10">
     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6"><div><p className="flex items-center gap-2 text-sm text-primary"><ShieldAlert className="h-5 w-5" />Private safety administration</p><h1 className="mt-3 font-display text-3xl font-bold">Safety investigations</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Report details and investigator notes are visible only to authorised platform reviewers. Do not disclose reporter identity to the reported person.</p></div><Badge variant="outline">{rows?.filter((r) => r.priority === 'urgent' && !['resolved', 'dismissed'].includes(r.status)).length ?? 0} urgent open</Badge></div>
     <div className="mt-5 flex gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" /><p><strong>Urgent procedure:</strong> immediate danger requires emergency services (999 in the UK), not just an in-app report. Assess safeguarding needs promptly, limit further harm, escalate to the appropriate safeguarding lead or external agency where required, and record the action and reasoning. This system does not determine legal compliance automatically.</p></div>
     {allowed === false ? <p className="mt-8 flex items-center gap-2 text-muted-foreground"><LockKeyhole className="h-5 w-5" />Only platform administrators and moderators can view this queue.</p> : <>
@@ -76,5 +78,5 @@ export default function PlatformSafetyCentre() {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">{!['resolved','dismissed'].includes(selected.status) && <><Button disabled={busy} variant="outline" onClick={() => void act('acknowledge')}>Acknowledge</Button><Button disabled={busy} variant="destructive" onClick={() => void act('escalate')}>Record urgent escalation</Button><Button disabled={busy} onClick={() => void act('resolve')}>Resolve</Button><Button disabled={busy} variant="outline" onClick={() => void act('dismiss')}>Dismiss with reasoning</Button></>}<Button disabled={busy} variant="ghost" onClick={() => void act('note')}>Add note only</Button></div>
     </>}</DialogContent></Dialog>
-  </main></EmployerShell>;
+  </main></Shell>;
 }

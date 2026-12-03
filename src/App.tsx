@@ -39,6 +39,10 @@ import EmployeeEmail from "./pages/EmployeeEmail";
 import PublicCompany from "./pages/PublicCompany";
 import Messages from "./pages/Messages";
 import PlatformSafetyCentre from "./pages/PlatformSafetyCentre";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminAudit from "./pages/admin/AdminAudit";
 
 const queryClient = new QueryClient();
 
@@ -93,9 +97,14 @@ const App = () => (
             <Route path="/dashboard/:section" element={<Dashboard />} />
             <Route path="/hour-approvals" element={<HourApprovals />} />
             <Route path="/moderation/references" element={<ReferenceModeration />} />
-            <Route path="/admin/companies" element={<CompanyVerificationReview />} />
-            <Route path="/admin/opportunities" element={<PlatformOpportunityReview />} />
-            <Route path="/admin/safety" element={<PlatformSafetyCentre />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="companies" element={<CompanyVerificationReview embedded />} />
+              <Route path="opportunities" element={<PlatformOpportunityReview embedded />} />
+              <Route path="safety" element={<PlatformSafetyCentre embedded />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="audit" element={<AdminAudit />} />
+            </Route>
             <Route path="/placements/:id" element={<PlacementDetail />} />
             <Route path="/verify" element={<VerifyCertificate />} />
             <Route path="/verify/:code" element={<VerifyCertificate />} />

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { AlertTriangle, Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
@@ -19,7 +20,8 @@ type Assessment = { id: string; decision: SafetyDecision; note: string; checks: 
 type Pending = { request_id: string; job_id: string; company_name: string; revision: number; company_note: string | null; company_reviewed_at: string; snapshot: Parameters<typeof fromRow>[0]; safety_flags: string[]; safety_review_required: boolean; assessments: Assessment[] };
 type Listing = { job_id: string; title: string; status: string; company_name: string; updated_at: string; safety_flags: string[] };
 
-export default function PlatformOpportunityReview() {
+export default function PlatformOpportunityReview({ embedded = false }: { embedded?: boolean } = {}) {
+  const Shell = embedded ? Fragment : EmployerShell;
   const { user, loading: authLoading } = useAuth();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [data, setData] = useState<{ pending: Pending[]; listings: Listing[] } | null>(null);
@@ -46,8 +48,8 @@ export default function PlatformOpportunityReview() {
     if (r.error) setError(r.error.message); else { setNotice(ok); await load(); }
   }
 
-  if (!authLoading && !user) return <Navigate to="/employer/sign-in" replace />;
-  return <EmployerShell><main className="container max-w-5xl px-5 py-10">
+  if (!authLoading && !user) return <Navigate to="/employer/sign-in?next=/admin" replace />;
+  return <Shell><main className="container max-w-5xl px-5 py-10">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="flex items-center gap-2 font-display text-3xl font-bold"><ShieldCheck className="h-7 w-7 text-primary" />Opportunity safety review</h1><p className="mt-3 max-w-2xl text-muted-foreground">Company-approved opportunities that need a platform check before publication. Flags require a separate documented human assessment; approval never proves automatic legal compliance.</p></div><Button asChild variant="outline"><Link to="/admin/safety">Safety investigations</Link></Button></div>
     {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="mt-4 text-sm text-primary">{notice}</p>}
@@ -75,7 +77,7 @@ export default function PlatformOpportunityReview() {
               : <Button variant="outline" disabled={busy || note.trim().length < 10} onClick={() => void run(supabase.rpc('set_job_listing_state', { _job_id: l.job_id, _action: 'suspend', _note: note }), 'Suspended.')}>Suspend</Button>}</div></li>;
       })}</ul> : <p className="mt-2 text-sm text-muted-foreground">No listings yet.</p>}</section>
     </>}
-  </main></EmployerShell>;
+  </main></Shell>;
 }
 
 function SafetyAssessment({ requestId, onDone }: { requestId: string; onDone: () => Promise<void> }) {
