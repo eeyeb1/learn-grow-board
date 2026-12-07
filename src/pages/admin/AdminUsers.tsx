@@ -25,7 +25,7 @@ export default function AdminUsers() {
     onSuccess: () => { setTarget(null); setReason(''); void qc.invalidateQueries({ queryKey: ['admin-users'] }); void qc.invalidateQueries({ queryKey: ['admin-overview'] }); void qc.invalidateQueries({ queryKey: ['admin-audit'] }); },
   });
   return <main className="mx-auto max-w-6xl px-5 py-8">
-    <h1 className="font-display text-3xl font-bold">User management</h1>
+    <h1 className="font-display text-3xl font-bold">Users & companies</h1>
     <p className="mt-2 text-sm text-muted-foreground">Search seekers, employers and employees. Suspended accounts cannot apply, log hours or edit listings. Administrator accounts cannot be suspended here.</p>
     <form className="mt-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); setTerm(input.trim()); }}><Label htmlFor="user-search" className="sr-only">Search accounts</Label><Input id="user-search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Name, email or account ID" maxLength={200} /><Button type="submit"><Search className="mr-2 h-4 w-4" />Search</Button></form>
     {q.isLoading ? <p role="status" className="mt-6 flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" />Loading accounts…</p>

@@ -365,6 +365,27 @@
       "when": 1796331671859,
       "tag": "0051_fix_admin_overview_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796678100055,
+      "tag": "0052_platform_control_centre",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796678134278,
+      "tag": "0053_fix_admin_oversight_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796678179742,
+      "tag": "0054_fix_admin_stats_application_date",
+      "breakpoints": true
     }
   ]
 }

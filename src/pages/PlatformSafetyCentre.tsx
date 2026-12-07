@@ -17,6 +17,8 @@ import { SAFETY_REASONS, SAFETY_SUBJECT_LABELS, type SafetySubject } from '@/lib
 type Event = { id: string; actor_id: string | null; action: string; note: string | null; from_status: string | null; to_status: string | null; created_at: string };
 type Report = { id: string; subject_type: SafetySubject; subject_id: string | null; context_id: string | null; company_id: string | null; job_id: string | null; application_id: string | null; placement_id: string | null; reporter_id: string; reason: string; details: string; urgent: boolean; priority: string; status: string; assigned_to: string | null; resolution_note: string | null; created_at: string; updated_at: string; target_label: string; company_name: string | null; events: Event[] };
 
+import AssignReviewer from '@/components/admin/AssignReviewer';
+
 export default function PlatformSafetyCentre({ embedded = false }: { embedded?: boolean } = {}) {
   const Shell = embedded ? Fragment : EmployerShell;
   const { user, loading: authLoading } = useAuth();
@@ -72,6 +74,7 @@ export default function PlatformSafetyCentre({ embedded = false }: { embedded?: 
     <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">{selected && <>
       <DialogHeader><DialogTitle>{selected.target_label}</DialogTitle><DialogDescription>{SAFETY_SUBJECT_LABELS[selected.subject_type]} · {selected.id.slice(0,8).toUpperCase()} · reported {new Date(selected.created_at).toLocaleString()}</DialogDescription></DialogHeader>
       <div className="flex flex-wrap gap-2"><Badge variant={selected.priority === 'urgent' ? 'destructive' : 'outline'}>{selected.priority}</Badge><Badge variant="secondary">{selected.status}</Badge></div>
+      {embedded && <AssignReviewer reportId={selected.id} assignedTo={selected.assigned_to} reporterId={selected.reporter_id} onDone={() => void load()} />}
       <section><h3 className="text-sm font-semibold">Reporter's account</h3><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{selected.details}</p><p className="mt-2 text-xs text-muted-foreground">Reporter ID: {selected.reporter_id} · visible only for authorised investigation.</p></section>
       <section><h3 className="text-sm font-semibold">Investigation history</h3><ol className="mt-2 space-y-3">{selected.events.map((e) => <li key={e.id} className="border-l-2 border-border pl-3 text-sm"><p className="font-medium">{e.action.replace(/_/g, ' ')}</p><p className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()} · {e.actor_id ?? 'system'}</p>{e.note && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{e.note}</p>}</li>)}</ol></section>
       <div className="space-y-2"><Label htmlFor="investigation-note">Private investigation note (required for every action)</Label><Textarea id="investigation-note" rows={4} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Record evidence checked, immediate protections, external escalation, and reasoning. Do not record unnecessary personal data." /></div>

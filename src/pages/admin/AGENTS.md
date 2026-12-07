@@ -1,0 +1,2 @@
+- Admin pages read only admin_* RPCs that re-check has_role('admin') and aggregate existing records; actions stay in existing review workflows. Why: no duplicate records or second authority path.
+- Admins are redirected from / and /dashboard to /admin unless "View public website" set the per-tab session flag (AdminEntryRedirect). Why: land in operations, still able to inspect the public site.

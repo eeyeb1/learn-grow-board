@@ -2981,8 +2981,17 @@ export type Database = {
         Args: { _label: string; _max: number; _min: number; _v: string }
         Returns: string
       }
+      admin_action_queue: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_assign_safety_report: {
+        Args: { _assignee: string; _report_id: string }
+        Returns: undefined
+      }
       admin_audit_log: { Args: { _limit?: number }; Returns: Json }
+      admin_diagnostics: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_list_reviewers: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_oversight: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_platform_stats: { Args: { _days?: number }; Returns: Json }
       admin_request_company_info: {
         Args: { _message: string; _notes: string; _submission_id: string }
         Returns: undefined

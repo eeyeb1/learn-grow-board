@@ -1,5 +1,11 @@
 # Roadmap
 
+## Platform control centre
+- [x] Dedicated admin layout, header, View public website, admin landing redirect.
+- [x] Control centre overview, unified Action queue, oversight, analytics with ranges, diagnostics.
+- [x] Report assignment and new report categories (fake opportunity, fraudulent verification, account abuse, technical).
+- [ ] Signed-in click-through by the administrator (blocker: Google sign-in can't be automated here).
+
 ## Selected security fixes
 - [x] Enable leaked-password checks for new and changed passwords.
 - [x] Replace unrestricted blog-comment reads with published-post scoping; no other findings changed.

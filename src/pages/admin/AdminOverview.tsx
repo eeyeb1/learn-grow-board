@@ -1,38 +1,48 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Activity, AlertTriangle, Briefcase, Building2, Clock, FileSearch, Loader2, ShieldAlert, UserX, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Building2, Flag, FileSearch, Inbox, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { AdminPage, AdminState, Stat, UrgencyBadge } from '@/components/admin/AdminPage';
+import { actionRequired, queueKindLabel } from '@/lib/adminQueue';
 import { auditActionLabel, auditAreaLabel, type AuditEntry } from '@/lib/adminAudit';
+import { useActionQueue } from './AdminQueue';
 
-type Overview = { pending_companies: number; open_safety_reports: number; urgent_safety_reports: number; open_other_reports: number; opportunities_awaiting: number; registered_seekers: number; total_accounts: number; verified_companies: number; published_opportunities: number; active_placements: number; verified_minutes: number; suspended_accounts: number; recent_activity: AuditEntry[] };
+type Overview = { registered_seekers: number; total_accounts: number; verified_companies: number; published_opportunities: number; active_placements: number; verified_minutes: number; suspended_accounts: number; recent_activity: AuditEntry[] };
 
 export default function AdminOverview() {
-  const q = useQuery({ queryKey: ['admin-overview'], queryFn: async () => { const { data, error } = await supabase.rpc('admin_overview'); if (error) throw error; return data as unknown as Overview; } });
-  const d = q.data;
-  const cards = d ? [
-    { label: 'Pending company applications', value: d.pending_companies, icon: Building2, to: '/admin/companies', urgent: d.pending_companies > 0 },
-    { label: 'Open safety reports', value: d.open_safety_reports, icon: ShieldAlert, to: '/admin/safety', urgent: d.urgent_safety_reports > 0, hint: d.urgent_safety_reports ? `${d.urgent_safety_reports} urgent` : undefined },
-    { label: 'Other open reports', value: d.open_other_reports, icon: AlertTriangle, to: '/moderation/references', hint: 'Messages, references' },
-    { label: 'Opportunities awaiting review', value: d.opportunities_awaiting, icon: FileSearch, to: '/admin/opportunities', urgent: d.opportunities_awaiting > 0 },
-    { label: 'Registered seekers', value: d.registered_seekers, icon: Users, to: '/admin/users', hint: `${d.total_accounts} accounts in total` },
-    { label: 'Verified companies', value: d.verified_companies, icon: Building2, to: '/admin/companies' },
-    { label: 'Published opportunities', value: d.published_opportunities, icon: Briefcase, to: '/admin/opportunities' },
-    { label: 'Active placements', value: d.active_placements, icon: Activity },
-    { label: 'Verified hours', value: Math.round(d.verified_minutes / 60 * 10) / 10, icon: Clock, hint: 'From approved hour entries' },
-    { label: 'Suspended accounts', value: d.suspended_accounts, icon: UserX, to: '/admin/users' },
+  const queue = useActionQueue();
+  const ov = useQuery({ queryKey: ['admin-overview'], queryFn: async () => { const { data, error } = await supabase.rpc('admin_overview'); if (error) throw error; return data as unknown as Overview; } });
+  const a = queue.data ? actionRequired(queue.data) : null;
+  const cards = a ? [
+    { label: 'High-priority reported issues', value: a.urgentSafety, icon: ShieldAlert, to: '/admin/safety', danger: true },
+    { label: 'Companies awaiting verification', value: a.companies, icon: Building2, to: '/admin/companies' },
+    { label: 'Flagged listings', value: a.flagged, icon: Flag, to: '/admin/opportunities', danger: true },
+    { label: 'Opportunities in platform moderation', value: a.moderation, icon: FileSearch, to: '/admin/opportunities' },
+    { label: 'Other outstanding reviews', value: a.other, icon: Inbox, to: '/admin/queue' },
   ] : [];
-  return <main className="mx-auto max-w-6xl px-5 py-8">
-    <h1 className="font-display text-3xl font-bold">Overview</h1>
-    <p className="mt-2 text-sm text-muted-foreground">Live figures from platform records. Only platform administrators can load them.</p>
-    {q.isLoading ? <p role="status" className="mt-8 flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" />Loading…</p>
-      : q.error ? <div className="mt-8"><p role="alert" className="text-destructive">The overview could not be loaded.</p><Button variant="outline" className="mt-3" onClick={() => void q.refetch()}>Try again</Button></div>
-      : <>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{cards.map((c) => { const body = <div className={`h-full rounded-xl border bg-card p-4 transition-colors ${c.urgent ? 'border-primary/50' : 'border-border'} ${c.to ? 'hover:bg-muted/40' : ''}`}><c.icon className={`h-5 w-5 ${c.urgent ? 'text-primary' : 'text-muted-foreground'}`} /><p className="mt-3 text-3xl font-bold">{c.value}</p><p className="mt-1 text-sm">{c.label}</p>{c.hint && <p className="mt-1 text-xs text-muted-foreground">{c.hint}</p>}</div>; return c.to ? <Link key={c.label} to={c.to} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl">{body}</Link> : <div key={c.label}>{body}</div>; })}</div>
-        <section className="mt-10"><div className="flex items-center justify-between"><h2 className="text-xl font-semibold">Recent administrator activity</h2><Button asChild variant="link"><Link to="/admin/audit">Full audit log</Link></Button></div>
-          {d!.recent_activity.length === 0 ? <p className="mt-3 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No administrator actions recorded yet.</p>
-            : <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">{d!.recent_activity.map((e) => <li key={e.id} className="flex flex-wrap justify-between gap-2 p-4 text-sm"><span><strong>{auditActionLabel(e.action)}</strong> · {e.target}</span><span className="text-muted-foreground">{auditAreaLabel(e.area)} · {e.actor_name} · {new Date(e.created_at).toLocaleString()}</span></li>)}</ul>}
-        </section>
-      </>}
-  </main>;
+  return <AdminPage title="Control centre" description="Operational status of the platform from live records.">
+    <section aria-labelledby="ar"><h2 id="ar" className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Action required</h2>
+      <AdminState loading={queue.isLoading} error={queue.error} onRetry={() => void queue.refetch()} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{cards.map((c) => { const hot = c.value > 0 && c.danger; return <Link key={c.label} to={c.to} className={`group rounded-md border bg-card p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${hot ? 'border-destructive/50' : c.value > 0 ? 'border-primary/40' : 'border-border'}`}>
+        <div className="flex items-center justify-between"><c.icon className={`h-4 w-4 ${hot ? 'text-destructive' : 'text-muted-foreground'}`} /><ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" /></div>
+        <p className={`mt-2 text-2xl font-semibold tabular-nums ${hot ? 'text-destructive' : ''}`}>{c.value}</p><p className="text-xs text-muted-foreground">{c.label}</p></Link>; })}</div>
+    </section>
+    <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <section className="lg:col-span-2"><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Top of the queue</h2><Button asChild size="sm" variant="ghost"><Link to="/admin/queue">Open action queue</Link></Button></div>
+        {queue.data && (queue.data.length === 0 ? <p className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No outstanding items.</p>
+          : <ul className="divide-y divide-border rounded-md border border-border bg-card">{queue.data.slice(0, 8).map((i) => <li key={`${i.kind}:${i.id}`}><Link to={i.link} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-muted/30"><UrgencyBadge urgency={i.urgency} /><span className="w-40 shrink-0 text-muted-foreground">{queueKindLabel(i.kind)}</span><span className="min-w-0 flex-1 truncate font-medium">{i.title}</span><span className="tabular-nums text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString()}</span></Link></li>)}</ul>)}
+        {a && a.urgentSafety > 0 && <p className="mt-3 flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm"><AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />Urgent safety reports come before routine work. If anyone may be in immediate danger, contact emergency services (999 in the UK).</p>}
+      </section>
+      <section><h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Platform snapshot</h2>
+        <AdminState loading={ov.isLoading} error={ov.error} onRetry={() => void ov.refetch()} />
+        {ov.data && <div className="grid grid-cols-2 gap-2"><Stat label="Seekers" value={ov.data.registered_seekers} /><Stat label="Verified companies" value={ov.data.verified_companies} /><Stat label="Published" value={ov.data.published_opportunities} /><Stat label="Active placements" value={ov.data.active_placements} /><Stat label="Verified hours" value={Math.round(ov.data.verified_minutes / 6) / 10} /><Stat label="Suspended" value={ov.data.suspended_accounts} /></div>}
+        <Button asChild size="sm" variant="link" className="mt-1 px-0"><Link to="/admin/analytics">Full analytics</Link></Button>
+      </section>
+    </div>
+    <section className="mt-6"><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Recent administrator activity</h2><Button asChild size="sm" variant="ghost"><Link to="/admin/audit">Audit log</Link></Button></div>
+      {ov.data && (ov.data.recent_activity.length === 0 ? <p className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No administrator actions recorded yet.</p>
+        : <ul className="divide-y divide-border rounded-md border border-border bg-card text-sm">{ov.data.recent_activity.map((e) => <li key={`${e.area}:${e.id}`} className="flex flex-wrap justify-between gap-2 px-3 py-2"><span><strong className="font-medium">{auditActionLabel(e.action)}</strong> · {e.target}</span><span className="text-xs text-muted-foreground">{auditAreaLabel(e.area)} · {e.actor_name} · {new Date(e.created_at).toLocaleString()}</span></li>)}</ul>)}
+    </section>
+  </AdminPage>;
 }

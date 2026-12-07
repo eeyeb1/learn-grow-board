@@ -43,6 +43,11 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import AdminOverview from "./pages/admin/AdminOverview";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAudit from "./pages/admin/AdminAudit";
+import AdminQueue from "./pages/admin/AdminQueue";
+import AdminOversight from "./pages/admin/AdminOversight";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminDiagnostics from "./pages/admin/AdminDiagnostics";
+import AdminEntryRedirect from "./components/admin/AdminEntryRedirect";
 
 const queryClient = new QueryClient();
 
@@ -54,6 +59,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToNavigation />
+          <AdminEntryRedirect />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/jobs" element={<Jobs />} />
@@ -104,6 +110,10 @@ const App = () => (
               <Route path="safety" element={<PlatformSafetyCentre embedded />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="audit" element={<AdminAudit />} />
+              <Route path="queue" element={<AdminQueue />} />
+              <Route path="oversight" element={<AdminOversight />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="diagnostics" element={<AdminDiagnostics />} />
             </Route>
             <Route path="/placements/:id" element={<PlacementDetail />} />
             <Route path="/verify" element={<VerifyCertificate />} />

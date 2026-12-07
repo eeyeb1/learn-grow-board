@@ -11,6 +11,10 @@ export const SAFETY_REASONS = [
   { value: 'payment', label: 'Missing or incorrect payment' },
   { value: 'privacy', label: 'Privacy or personal-data concern' },
   { value: 'retaliation', label: 'Retaliation for raising a concern' },
+  { value: 'fake_opportunity', label: 'Fake or suspicious opportunity' },
+  { value: 'fraudulent_verification', label: 'Fraudulent hours, skills or certificate' },
+  { value: 'account_abuse', label: 'Account abuse or impersonation' },
+  { value: 'technical', label: 'Technical issue' },
   { value: 'other', label: 'Other safety concern' },
 ] as const;
 
