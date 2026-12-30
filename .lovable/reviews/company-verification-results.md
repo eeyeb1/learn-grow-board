@@ -52,4 +52,4 @@ Build entries after the final app changes reported build OK. Independent review 
 - Work-email delivery: no sender domain is configured. Account-email registration remains usable; other work-email links stay disabled. After domain setup, shared app-email infrastructure, the registered work-email template and a trusted app origin must be completed and deployed, then delivery, expiry, replay and email change exercised.
 - Real approval/rejection, competing business claims, evidence downloads, reverification and suspension with actual company data need authorised real reviewers and evidence. No company was falsely verified.
 - Companies House lookup succeeded live. Selection/prefill was tested with controlled data to avoid creating a live application in the administrator's account.
-- Custom request-limit choice remains pending in chat. Existing work-email request limits were preserved.
+- Custom request limits were confirmed by Emmanuel: 30 searches per 10 minutes and 5 submissions per day. Existing work-email request limits were preserved.

@@ -8,7 +8,7 @@
 - [x] Companies House connected and deployed; real search and current officer lookup exercised successfully in the app.
 - [x] 78 unit tests and 190 isolated database assertions passed. Browser walkthrough covered guided form and eight statuses with mocked writes, plus live read-only admin, visitor and Companies House checks. Review finding on multi-admin reverification fixed and tested.
 - [ ] Enable actual work-email sending (waiting for the owner to configure a sender domain); then scaffold shared app emails, register work-email template, configure trusted origin and test delivery.
-- [ ] Confirm the custom request-limit choice.
+- [x] Emmanuel confirmed custom limits: 30 searches per 10 minutes and 5 submissions per day, with existing work-email limits.
 - [ ] Genuine company approval, document download and complete email-link round trips require real company authority evidence and sender setup. No company was approved for testing.
 
 ## Platform control centre
