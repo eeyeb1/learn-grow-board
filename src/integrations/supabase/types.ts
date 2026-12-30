@@ -42,6 +42,28 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_password_reset_events: {
+        Row: {
+          actor_id: string
+          created_at: string
+          id: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          id?: string
+          target_user_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          id?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       application_drafts: {
         Row: {
           created_at: string

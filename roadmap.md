@@ -17,6 +17,11 @@
 - [x] Report assignment and new report categories (fake opportunity, fraudulent verification, account abuse, technical).
 - [ ] Signed-in click-through by the administrator (blocker: Google sign-in can't be automated here).
 
+## Admin password reset
+- [x] Add Reset password to Users & companies for seekers, employees and company administrators; platform-admin accounts are excluded. The protected backend sends the existing recovery email, accepts only trusted reset destinations and writes a private append-only audit event.
+- [x] 78 unit tests and 196 isolated database assertions passed; mocked desktop/mobile browser flow and live signed-out, destination and administrator-target checks passed; build OK. No real reset email was sent during testing.
+- [ ] Complete one real recovery-email round trip with a non-administrator test account (requires a real inbox and deliberately sending that account an email).
+
 ## Selected security fixes
 - [x] Enable leaked-password checks for new and changed passwords.
 - [x] Replace unrestricted blog-comment reads with published-post scoping; no other findings changed.
