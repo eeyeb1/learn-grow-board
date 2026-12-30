@@ -51,6 +51,7 @@ const transformDbJob = (job: Job) => ({
   industry: (job.industry || "tech") as "tech" | "design" | "marketing" | "business",
   skills: job.skills || [],
   postedAt: job.created_at,
+  companyVerified: job.company?.company_verified === true,
 });
 
 // Transform database job to detail format

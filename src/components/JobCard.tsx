@@ -1,3 +1,4 @@
+import CompanyVerifiedBadge from "@/components/CompanyVerifiedBadge";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { MapPin, Clock, Building2, Users } from "lucide-react";
@@ -7,6 +8,7 @@ export interface JobCardProps {
   id: string;
   title: string;
   company: string;
+  companyVerified?: boolean;
   companyLogo?: string;
   location: string;
   locationType: "remote" | "on-site" | "hybrid";
@@ -22,6 +24,7 @@ const JobCard = ({
   id,
   title,
   company,
+  companyVerified,
   companyLogo,
   location,
   locationType,
@@ -60,6 +63,7 @@ const JobCard = ({
               {title}
             </h3>
             <p className="text-sm text-muted-foreground mt-0.5">{company}</p>
+            {companyVerified && <CompanyVerifiedBadge className="mt-1.5" />}
 
             {/* Meta Info */}
             <div className="flex flex-wrap items-center gap-3 mt-3 text-xs text-muted-foreground">

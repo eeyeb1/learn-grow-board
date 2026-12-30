@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
         skill_level,
         location,
         location_type,
-        company:company_profiles(company_name)
+        company:company_profiles(company_name, company_verified)
       `)
       .eq("status", "active");
 
@@ -92,7 +92,8 @@ Deno.serve(async (req) => {
     }
 
     // Transform jobs for AI analysis
-    const jobSummaries = (jobs || []).map((job: any) => ({
+    // This client bypasses row rules, so repeat the seeker rule: verified companies only.
+    const jobSummaries = (jobs || []).filter((job: any) => job.company?.company_verified === true).map((job: any) => ({
       id: job.id,
       title: job.title,
       description: job.description?.substring(0, 200) || "",

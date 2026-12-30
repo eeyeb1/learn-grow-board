@@ -31,6 +31,7 @@ export interface Job {
     company_website: string | null;
     industry: string | null;
     logo_url: string | null;
+    company_verified?: boolean | null;
   };
 }
 
@@ -104,7 +105,8 @@ export const useJobs = () => {
             company_description,
             company_website,
             industry,
-            logo_url
+            logo_url,
+            company_verified
           )
         `)
         .eq("status", "active")

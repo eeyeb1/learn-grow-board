@@ -35,6 +35,7 @@ import EmployerOnboarding from "./pages/EmployerOnboarding";
 import EmployerWorkspace from "./pages/EmployerWorkspace";
 import ResetPassword from "./pages/ResetPassword";
 import CompanyVerificationReview from "./pages/CompanyVerificationReview";
+import CompanyVerificationStatus from "./pages/CompanyVerificationStatus";
 import EmployeeEmail from "./pages/EmployeeEmail";
 import PublicCompany from "./pages/PublicCompany";
 import Messages from "./pages/Messages";
@@ -70,6 +71,7 @@ const App = () => (
             <Route path="/employer/register" element={<EmployerAuth />} />
             <Route path="/employer/forgot-password" element={<EmployerAuth />} />
             <Route path="/employer/onboarding" element={<EmployerOnboarding />} />
+            <Route path="/employer/verification" element={<CompanyVerificationStatus />} />
             <Route path="/employer/employee-details" element={<EmployeeEmail />} />
             <Route path="/employer/verify-work-email" element={<EmployeeEmail />} />
             <Route path="/employer/workspace" element={<EmployerWorkspace />} />

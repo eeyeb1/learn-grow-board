@@ -20,6 +20,7 @@ export interface JobDetail {
   whatYouWillLearn: string[];
   mentorshipDetails: string;
   companyId?: string;
+  companyVerified?: boolean;
   workplaceArrangements?: string;
   safeguardingContact?: string;
   paymentDetails?: string;

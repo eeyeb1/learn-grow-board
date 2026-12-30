@@ -16,7 +16,7 @@ export function useJobDetail(id: string | undefined) {
     if (!id || jobDetails[id]) { setJob(id ? jobDetails[id] : null); setOpen(true); setLoading(false); return; }
     let live = true;
     setLoading(true);
-    void supabase.from("jobs").select("*, company:company_profiles(company_name, company_description, company_website, industry, logo_url)").eq("id", id).maybeSingle()
+    void supabase.from("jobs").select("*, company:company_profiles(company_name, company_description, company_website, industry, logo_url, company_verified)").eq("id", id).maybeSingle()
       .then(({ data }) => {
         if (!live) return;
         const row = data as unknown as Job | null;

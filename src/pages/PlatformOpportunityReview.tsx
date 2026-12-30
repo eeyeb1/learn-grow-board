@@ -1,3 +1,4 @@
+import { SAFETY_STATUS } from '@/lib/companyVerification';
 import { Fragment } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
@@ -17,7 +18,7 @@ import { statusLabel } from '@/lib/opportunityStatus';
 import { latestAssessmentClears, SAFETY_FLAG_LABELS, safetyAssessmentProblem, type SafetyDecision } from '@/lib/safety';
 
 type Assessment = { id: string; decision: SafetyDecision; note: string; checks: Record<string, boolean>; created_at: string; reviewer_id: string };
-type Pending = { request_id: string; job_id: string; company_name: string; revision: number; company_note: string | null; company_reviewed_at: string; snapshot: Parameters<typeof fromRow>[0]; safety_flags: string[]; safety_review_required: boolean; assessments: Assessment[] };
+type Pending = { request_id: string; job_id: string; company_name: string; revision: number; company_note: string | null; company_reviewed_at: string; snapshot: Parameters<typeof fromRow>[0]; safety_flags: string[]; safety_review_required: boolean; company_safety_status: string | null; assessments: Assessment[] };
 type Listing = { job_id: string; title: string; status: string; company_name: string; updated_at: string; safety_flags: string[] };
 
 export default function PlatformOpportunityReview({ embedded = false }: { embedded?: boolean } = {}) {
@@ -60,6 +61,7 @@ export default function PlatformOpportunityReview({ embedded = false }: { embedd
         return <article key={p.request_id} className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center gap-2"><Badge>{statusLabel('pending_platform')}</Badge><span className="text-sm text-muted-foreground">Revision {p.revision} · company approved {new Date(p.company_reviewed_at).toLocaleString()}</span></div>
           {p.safety_flags.length > 0 && <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4"><p className="flex items-center gap-2 text-sm font-medium"><AlertTriangle className="h-4 w-4 text-destructive" />Human safety assessment required</p><div className="mt-3 flex flex-wrap gap-2">{p.safety_flags.map((f) => <Badge key={f} variant="destructive">{SAFETY_FLAG_LABELS[f] ?? f.replace(/_/g, ' ')}</Badge>)}</div><p className="mt-3 text-xs text-muted-foreground">Assess the actual activities, business benefit, pay, supervision, workplace and safeguarding arrangements. Seek qualified UK employment-law or safeguarding advice where the position is uncertain.</p></div>}
+          {['pending', 'concerns', 'not_provided'].includes(p.company_safety_status ?? '') && <p className="flex items-start gap-2 text-sm"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><span>Company safety answers: {SAFETY_STATUS[p.company_safety_status ?? '']}. <Link className="font-medium text-primary underline-offset-4 hover:underline" to="/admin/companies">Review the company</Link> before publishing.</span></p>}
           {p.company_note && <p className="text-sm"><span className="font-medium">Company reviewer note: </span>{p.company_note}</p>}
           <div className="rounded-lg border border-border p-4"><OpportunityPreview form={fromRow(p.snapshot)} companyName={p.company_name} /></div>
           {p.assessments.length > 0 && <div className="space-y-2 rounded-lg bg-muted p-3 text-sm"><p className="font-medium">Latest assessment: {p.assessments[0].decision.replace(/_/g, ' ')}</p><p className="whitespace-pre-wrap text-muted-foreground">{p.assessments[0].note}</p><p className="text-xs text-muted-foreground">{new Date(p.assessments[0].created_at).toLocaleString()} · {p.assessments.length} recorded assessment(s)</p></div>}

@@ -28,6 +28,7 @@ export const transformDbJobToDetail = (job: Job): JobDetail => {
     whatYouWillLearn: job.what_you_will_learn || [],
     mentorshipDetails: job.mentorship_details || "Mentorship details not specified",
     companyId: job.company_id,
+    companyVerified: job.company?.company_verified === true,
     workplaceArrangements: text('workplace_arrangements'),
     safeguardingContact: text('safeguarding_contact'),
     paymentDetails: text('payment_details') ?? (job.category === 'shadowing' || job.category === 'learning_project' ? 'Unpaid educational experience' : undefined),

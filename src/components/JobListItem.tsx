@@ -1,3 +1,4 @@
+import CompanyVerifiedBadge from "@/components/CompanyVerifiedBadge";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,6 +7,7 @@ export interface JobListItemProps {
   id: string;
   title: string;
   company: string;
+  companyVerified?: boolean;
   companyLogo?: string;
   location: string;
   locationType: "remote" | "on-site" | "hybrid";
@@ -21,6 +23,7 @@ export interface JobListItemProps {
 const JobListItem = ({
   title,
   company,
+  companyVerified,
   companyLogo,
   location,
   locationType,
@@ -66,6 +69,7 @@ const JobListItem = ({
             {title}
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5 truncate">{company}</p>
+          {companyVerified && <CompanyVerifiedBadge className="mt-1" />}
 
           {/* Meta */}
           <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">

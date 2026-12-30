@@ -1,7 +1,7 @@
 export type QueueItem = { kind: string; id: string; title: string; urgency: 'urgent' | 'high' | 'normal'; rank: number; status: string; created_at: string; link: string; assigned?: boolean; investigation?: boolean; flagged?: boolean };
 
 export const QUEUE_KIND_LABELS: Record<string, string> = {
-  safety_report: 'Reported issue', company_verification: 'Company verification', opportunity_review: 'Opportunity moderation',
+  safety_report: 'Reported issue', company_verification: 'Company verification', company_safety: 'Company safety answers', opportunity_review: 'Opportunity moderation',
   placement_dispute: 'Placement dispute', message_report: 'Message report', reference_report: 'Reference report',
   skill_report: 'Skill dispute', portfolio_removal: 'Portfolio removal',
 };

@@ -756,8 +756,9 @@ export type Database = {
           logo_url: string | null
           updated_at: string
           user_id: string
+          company_verified: boolean | null
         }
-        ComputedFields: never
+        ComputedFields: "company_verified"
         Insert: {
           company_description?: string | null
           company_name: string
@@ -782,12 +783,58 @@ export type Database = {
         }
         Relationships: []
       }
+      company_registration_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          from_status: string | null
+          id: string
+          snapshot: Json | null
+          submission_id: string
+          to_status: string | null
+          version: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          snapshot?: Json | null
+          submission_id: string
+          to_status?: string | null
+          version?: number | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          snapshot?: Json | null
+          submission_id?: string
+          to_status?: string | null
+          version?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_registration_events_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "company_registration_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_registration_reviews: {
         Row: {
           action: string
           applicant_message: string
           approved_domains: string[]
           authority_evidence: string
+          authority_method: string | null
           company_id: string | null
           created_at: string
           id: string
@@ -795,6 +842,7 @@ export type Database = {
           private_notes: string
           reviewer_id: string
           submission_id: string
+          submission_version: number | null
         }
         ComputedFields: never
         Insert: {
@@ -802,6 +850,7 @@ export type Database = {
           applicant_message: string
           approved_domains?: string[]
           authority_evidence: string
+          authority_method?: string | null
           company_id?: string | null
           created_at?: string
           id?: string
@@ -809,12 +858,14 @@ export type Database = {
           private_notes: string
           reviewer_id: string
           submission_id: string
+          submission_version?: number | null
         }
         Update: {
           action?: string
           applicant_message?: string
           approved_domains?: string[]
           authority_evidence?: string
+          authority_method?: string | null
           company_id?: string | null
           created_at?: string
           id?: string
@@ -822,6 +873,7 @@ export type Database = {
           private_notes?: string
           reviewer_id?: string
           submission_id?: string
+          submission_version?: number | null
         }
         Relationships: [
           {
@@ -842,59 +894,110 @@ export type Database = {
       }
       company_registration_submissions: {
         Row: {
+          appeal_open: boolean
+          appeal_statement: string | null
+          appealed_at: string | null
+          authority_basis: string | null
+          authority_contact: string
           business_location: string
+          companies_house_number: string | null
           company_id: string | null
           decision_message: string | null
+          documents: NonNullable<Json>
+          draft_data: NonNullable<Json>
+          draft_step: number
           id: string
           industry: string
           legal_name: string
+          organisation_type: string | null
           registration_identifier: string
+          registry_checked_at: string | null
+          registry_snapshot: Json | null
           relationship: string
           reviewed_at: string | null
           reviewed_by: string | null
+          safety_details: NonNullable<Json>
+          safety_flags: string[]
+          safety_review_status: string
           status: string
+          submission_version: number
           submitted_at: string
           submitted_evidence: string
           trading_name: string
+          updated_at: string
           user_id: string
           website: string
           work_email: string
         }
         ComputedFields: never
         Insert: {
+          appeal_open?: boolean
+          appeal_statement?: string | null
+          appealed_at?: string | null
+          authority_basis?: string | null
+          authority_contact?: string
           business_location: string
+          companies_house_number?: string | null
           company_id?: string | null
           decision_message?: string | null
+          documents?: NonNullable<Json>
+          draft_data?: NonNullable<Json>
+          draft_step?: number
           id?: string
           industry: string
           legal_name: string
+          organisation_type?: string | null
           registration_identifier?: string
+          registry_checked_at?: string | null
+          registry_snapshot?: Json | null
           relationship: string
           reviewed_at?: string | null
           reviewed_by?: string | null
+          safety_details?: NonNullable<Json>
+          safety_flags?: string[]
+          safety_review_status?: string
           status?: string
+          submission_version?: number
           submitted_at?: string
           submitted_evidence: string
           trading_name?: string
+          updated_at?: string
           user_id: string
           website: string
           work_email: string
         }
         Update: {
+          appeal_open?: boolean
+          appeal_statement?: string | null
+          appealed_at?: string | null
+          authority_basis?: string | null
+          authority_contact?: string
           business_location?: string
+          companies_house_number?: string | null
           company_id?: string | null
           decision_message?: string | null
+          documents?: NonNullable<Json>
+          draft_data?: NonNullable<Json>
+          draft_step?: number
           id?: string
           industry?: string
           legal_name?: string
+          organisation_type?: string | null
           registration_identifier?: string
+          registry_checked_at?: string | null
+          registry_snapshot?: Json | null
           relationship?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
+          safety_details?: NonNullable<Json>
+          safety_flags?: string[]
+          safety_review_status?: string
           status?: string
+          submission_version?: number
           submitted_at?: string
           submitted_evidence?: string
           trading_name?: string
+          updated_at?: string
           user_id?: string
           website?: string
           work_email?: string
@@ -2585,6 +2688,25 @@ export type Database = {
           },
         ]
       }
+      registry_lookup_log: {
+        Row: {
+          created_at: string
+          id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          user_id?: string
+        }
+        Relationships: []
+      }
       safety_report_events: {
         Row: {
           action: string
@@ -2976,6 +3098,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      _notify_platform_admins: {
+        Args: { _key: string; _link: string; _preview: string; _title: string }
+        Returns: undefined
+      }
       _ref_actor_role: { Args: { _placement_id: string }; Returns: string }
       _ref_check: {
         Args: { _label: string; _max: number; _min: number; _v: string }
@@ -3001,10 +3127,18 @@ export type Database = {
         Args: { _reason: string; _suspend: boolean; _user_id: string }
         Returns: undefined
       }
+      appeal_company_decision: {
+        Args: { _id: string; _statement: string }
+        Returns: string
+      }
       approved_guardian: { Args: { _seeker: string }; Returns: string }
       assign_placement_supervisor: {
         Args: { _note: string; _placement_id: string; _user_id: string }
         Returns: undefined
+      }
+      authorise_company_document_view: {
+        Args: { _path: string; _submission_id: string; _uid: string }
+        Returns: boolean
       }
       begin_employee_email_challenge: {
         Args: { _hash: string; _uid: string }
@@ -3041,6 +3175,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      claim_registry_lookup: { Args: { _uid: string }; Returns: boolean }
       company_application_permission: {
         Args: { _application_id: string; _uid: string }
         Returns: boolean
@@ -3053,10 +3188,15 @@ export type Database = {
         Args: { _company_id: string; _uid: string }
         Returns: boolean
       }
+      company_document_access: {
+        Args: { _op: string; _path: string }
+        Returns: boolean
+      }
       company_domain_match_allowed: {
         Args: { _domain: string }
         Returns: boolean
       }
+      company_is_verified: { Args: { _company_id: string }; Returns: boolean }
       company_job_permission: {
         Args: { _job_id: string; _permission: string; _uid: string }
         Returns: boolean
@@ -3068,6 +3208,19 @@ export type Database = {
       }
       company_profile_visible: {
         Args: { _company_id: string; _uid: string }
+        Returns: boolean
+      }
+      company_registration_editable: {
+        Args: { _status: string }
+        Returns: boolean
+      }
+      company_verified: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["company_profiles"]["Row"],
+            Database["public"]["Tables"]["company_profiles"]["ComputedFields"]
+          >
+        }
         Returns: boolean
       }
       confirm_employee_email: { Args: { _hash: string }; Returns: undefined }
@@ -3094,6 +3247,10 @@ export type Database = {
         Returns: Json
       }
       get_conversation: { Args: { _application_id: string }; Returns: Json }
+      get_my_company_applications: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_hours_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       get_placement_completion_review: {
         Args: { _placement_id: string }
@@ -3206,6 +3363,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      normalise_company_number: { Args: { _n: string }; Returns: string }
       opportunity_safety_flags: {
         Args: {
           j: Omit<
@@ -3295,6 +3453,7 @@ export type Database = {
       review_company_registration: {
         Args: {
           _authority_evidence: string
+          _authority_method?: string
           _company_id?: string
           _decision: string
           _domains?: string[]
@@ -3304,6 +3463,15 @@ export type Database = {
           _submission_id: string
         }
         Returns: string
+      }
+      review_company_safety: {
+        Args: {
+          _message: string
+          _notes: string
+          _outcome: string
+          _submission_id: string
+        }
+        Returns: undefined
       }
       review_employee_membership: {
         Args: { _decision: string; _note: string; _request_id: string }
@@ -3346,6 +3514,10 @@ export type Database = {
         Args: { _company_id: string; _data: Json }
         Returns: undefined
       }
+      save_company_registration_draft: {
+        Args: { _data: Json; _id: string; _step: number }
+        Returns: string
+      }
       save_employee_identity: {
         Args: {
           _company: string
@@ -3383,6 +3555,19 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      set_company_domain: {
+        Args: {
+          _approve: boolean
+          _company_id: string
+          _domain: string
+          _note: string
+        }
+        Returns: undefined
+      }
+      set_company_registry_snapshot: {
+        Args: { _snapshot: Json; _submission_id: string; _uid: string }
+        Returns: boolean
       }
       set_company_resource_assignment: {
         Args: {
@@ -3423,6 +3608,7 @@ export type Database = {
         Returns: undefined
       }
       submit_company_registration: { Args: { _details: Json }; Returns: string }
+      submit_company_verification: { Args: { _id: string }; Returns: string }
       submit_job_for_approval: { Args: { _job_id: string }; Returns: string }
       submit_reference: {
         Args: {

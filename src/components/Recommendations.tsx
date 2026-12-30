@@ -1,3 +1,4 @@
+import CompanyVerifiedBadge from "@/components/CompanyVerifiedBadge";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,11 +24,11 @@ export default function Recommendations({ profile, appliedJobIds }: { profile: P
   const load = useCallback(async () => {
     setError(false);
     const [j, f] = await Promise.all([
-      supabase.from("jobs").select("id, title, description, industry, skills, location, location_type, duration, hours_per_week, status, expires_at, company:company_profiles(company_name)").eq("status", "active").limit(500),
+      supabase.from("jobs").select("id, title, description, industry, skills, location, location_type, duration, hours_per_week, status, expires_at, company:company_profiles(company_name, company_verified)").eq("status", "active").limit(500),
       supabase.from("recommendation_feedback").select("job_id, feedback"),
     ]);
     if (j.error || f.error) { setError(true); setJobs([]); return; }
-    setJobs((j.data ?? []).map((x) => ({ ...x, company_name: (x as { company?: { company_name: string } | null }).company?.company_name ?? null })) as RecJob[]);
+    setJobs((j.data ?? []).map((x) => ({ ...x, company_name: (x as { company?: { company_name: string } | null }).company?.company_name ?? null, company_verified: (x as { company?: { company_verified?: boolean | null } | null }).company?.company_verified === true })) as RecJob[]);
     setFeedback(Object.fromEntries((f.data ?? []).map((r) => [r.job_id, r.feedback as Feedback])));
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -100,6 +101,7 @@ export default function Recommendations({ profile, appliedJobIds }: { profile: P
                   <div className="min-w-0">
                     <CardTitle className="text-lg"><Link to={`/jobs/${job.id}`} className="hover:text-primary">{job.title}</Link></CardTitle>
                     <p className="text-sm text-muted-foreground">{job.company_name ?? "—"} · {job.location_type === "remote" ? "Remote" : job.location ?? job.location_type}{job.industry ? ` · ${job.industry}` : ""}</p>
+                    {(job as RecJob & { company_verified?: boolean }).company_verified && <CompanyVerifiedBadge className="mt-1.5" />}
                   </div>
                   {feedback[job.id] === "relevant" && <Badge variant="soft" className="bg-primary/10 text-primary">Marked relevant</Badge>}
                 </div>

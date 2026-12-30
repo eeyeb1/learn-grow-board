@@ -1,3 +1,4 @@
+import CompanyVerifiedBadge from "@/components/CompanyVerifiedBadge";
 import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -125,6 +126,7 @@ const JobDetail = () => {
                     {job.title}
                   </h1>
                   <p className="text-lg text-muted-foreground">{job.company}</p>
+                  {job.companyVerified && <CompanyVerifiedBadge className="mt-1" />}
                 </div>
               </div>
 

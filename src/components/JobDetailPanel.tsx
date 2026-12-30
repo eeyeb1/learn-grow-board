@@ -1,3 +1,4 @@
+import CompanyVerifiedBadge from "@/components/CompanyVerifiedBadge";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ const JobDetailPanel = ({ job }: JobDetailPanelProps) => {
         <div className="flex-1">
           <h2 className="font-display font-bold text-xl text-foreground">{job.title}</h2>
           <p className="text-muted-foreground">{job.company}</p>
+          {job.companyVerified && <CompanyVerifiedBadge className="mt-1" />}
           <div className="flex flex-wrap gap-2 mt-2">
             <Badge variant={job.skillLevel}>{job.skillLevel}</Badge>
             <Badge variant={job.industry}>{job.industry}</Badge>
