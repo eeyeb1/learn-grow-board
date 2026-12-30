@@ -121,7 +121,11 @@ SELECT pg_temp.ok(submit_company_verification(current_setting('t.app')::uuid)='p
 RESET ROLE;
 SELECT pg_temp.as_user(2); SET LOCAL ROLE authenticated;
 SELECT pg_temp.denied($q$SELECT review_company_registration(current_setting('t.app')::uuid,'verified','Registry and trading evidence checked','Authority confirmed by call back','Private notes','You are approved',NULL,'{}','official_channel_callback')$q$,'%original company%','Reverification cannot create a second company');
+RESET ROLE;
+INSERT INTO company_memberships(company_id,user_id,role,status) VALUES(current_setting('t.co')::uuid,pg_temp.u(4),'company_admin','approved');
+SELECT pg_temp.as_user(2); SET LOCAL ROLE authenticated;
 SELECT review_company_registration(current_setting('t.app')::uuid,'verified','Registry and trading evidence checked','Authority confirmed by call back','Private notes','You are approved',current_setting('t.co')::uuid,'{}','official_channel_callback');
+SELECT pg_temp.ok(company_is_verified(current_setting('t.co')::uuid),'Reverification completes for a company with two administrators');
 SELECT review_company_registration(current_setting('t.app')::uuid,'suspended','','','Complaint upheld','Suspended after a complaint');
 RESET ROLE;
 SELECT pg_temp.as_user(1); SET LOCAL ROLE authenticated;

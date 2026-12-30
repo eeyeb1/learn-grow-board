@@ -35,7 +35,7 @@ export default function CompanyVerificationWizard({ application, identity, refre
   useEffect(() => { if (moved.current) heading.current?.focus(); }, [step]);
 
   const errors = showErrors ? stepErrors(step, form) : {};
-  const set = <K extends keyof ApplicationForm>(key: K) => (value: ApplicationForm[K]) => { setSavedAt(''); setForm((f) => ({ ...f, [key]: value })); };
+  const set = <K extends keyof ApplicationForm>(key: K) => (value: ApplicationForm[K]) => { setSavedAt(''); setError(''); setForm((f) => ({ ...f, [key]: value })); };
   const text = (key: keyof ApplicationForm, label: string, max: number, extra: Partial<React.ComponentProps<typeof TextField>> = {}) => <TextField id={`cv-${key}`} label={label} max={max} value={form[key] as string} onChange={set(key) as (v: string) => void} error={errors[key]} {...extra} />;
 
   async function save(next = step, data = form): Promise<string> {

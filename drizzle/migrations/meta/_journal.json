@@ -393,6 +393,13 @@
       "when": 1798667871924,
       "tag": "0055_company_verification_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798668846878,
+      "tag": "0056_reverify_company_with_multiple_admins",
+      "breakpoints": true
     }
   ]
 }
