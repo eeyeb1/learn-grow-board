@@ -1,5 +1,16 @@
 # Roadmap
 
+## Guided company verification
+- [x] Inspect and reuse existing identities, company records, roles, drafts, approvals, notifications and review workflow.
+- [x] Five-step application with private saved drafts, Companies House lookup and prefill, email choices, authority checks, safety answers, final declarations, resubmission and appeals.
+- [x] Eight-state status page, private documents, permanent review history and platform-admin review of identity, safety and domains.
+- [x] Current company verification gates real seeker listings, applications and the Company Verified indicator; email proof never grants membership or publication.
+- [x] Companies House connected and deployed; real search and current officer lookup exercised successfully in the app.
+- [x] 78 unit tests and 190 isolated database assertions passed. Browser walkthrough covered guided form and eight statuses with mocked writes, plus live read-only admin, visitor and Companies House checks. Review finding on multi-admin reverification fixed and tested.
+- [ ] Enable actual work-email sending (waiting for the owner to configure a sender domain); then scaffold shared app emails, register work-email template, configure trusted origin and test delivery.
+- [ ] Confirm the custom request-limit choice.
+- [ ] Genuine company approval, document download and complete email-link round trips require real company authority evidence and sender setup. No company was approved for testing.
+
 ## Platform control centre
 - [x] Dedicated admin layout, header, View public website, admin landing redirect.
 - [x] Control centre overview, unified Action queue, oversight, analytics with ranges, diagnostics.

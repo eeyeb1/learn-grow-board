@@ -4,7 +4,7 @@ import { z } from 'npm:zod@3';
 import { normaliseNumber, toOfficer, toProfile, toSearchResult } from './registry.ts';
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev';
-const CONNECTOR_ID = Deno.env.get('COMPANIES_HOUSE_CONNECTOR_ID') ?? '';
+const CONNECTOR_ID = 'udc_companies_house';
 const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 const Body = z.discriminatedUnion('action', [
@@ -18,7 +18,7 @@ const Body = z.discriminatedUnion('action', [
 class RegistryError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 async function registry(path: string) {
-  const lovableKey = Deno.env.get('LOVABLE_API_KEY'), connectionKey = Deno.env.get('COMPANIES_HOUSE_API_KEY');
+  const lovableKey = Deno.env.get('LOVABLE_API_KEY'), connectionKey = Deno.env.get('UDC_COMPANIES_HOUSE_API_KEY');
   if (!lovableKey || !connectionKey || !CONNECTOR_ID) throw new RegistryError(503, 'Companies House search is not connected yet. You can enter the details yourself; a reviewer checks them.');
   const res = await fetch(`${GATEWAY_URL}/${CONNECTOR_ID}${path}`, { headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) });
   if (res.status === 404) { await res.body?.cancel(); throw new RegistryError(404, 'No company was found with that number.'); }
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
   if (!parsed.success) return reply(400, { error: 'Check the search details and try again.', fields: parsed.error.flatten().fieldErrors });
   const body = parsed.data;
   try {
-    if (body.action === 'status') return reply(200, { registry: Boolean(Deno.env.get('LOVABLE_API_KEY') && Deno.env.get('COMPANIES_HOUSE_API_KEY') && CONNECTOR_ID), work_email: Deno.env.get('EMPLOYEE_EMAIL_DELIVERY_ENABLED') === 'true' && Boolean(Deno.env.get('EMPLOYEE_EMAIL_APP_ORIGIN')) });
+    if (body.action === 'status') return reply(200, { registry: Boolean(Deno.env.get('LOVABLE_API_KEY') && Deno.env.get('UDC_COMPANIES_HOUSE_API_KEY') && CONNECTOR_ID), work_email: Deno.env.get('EMPLOYEE_EMAIL_DELIVERY_ENABLED') === 'true' && Boolean(Deno.env.get('EMPLOYEE_EMAIL_APP_ORIGIN')) });
 
     if (body.action === 'document') {
       const allowed = await admin.rpc('authorise_company_document_view', { _uid: uid, _submission_id: body.submission_id, _path: body.path });
